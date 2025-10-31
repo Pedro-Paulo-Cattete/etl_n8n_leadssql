@@ -1,0 +1,363 @@
+{
+  "name": "ETL - Cadastro de Leads em SQL",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        0
+      ],
+      "id": "0e23db37-2f8b-4efb-afcd-2f8744e9c788",
+      "name": "Simula chamada de API"
+    },
+    {
+      "parameters": {
+        "content": "# T - Transformation (Transformar)\n\n## Limpa e formata os dados. Combina nome/sobrenome e seleciona apenas os campos necessários para o banco de dados SQL. Nessa etapa eu utilizo as informações recebidas e modifico para que o Banco de Dados compreenda e consiga salva-las.",
+        "height": 512,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -704,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "653c768c-ff64-4acf-92c9-e1d9bb712215",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "90dcb121-f699-4456-9fa0-d69db7b5b069",
+              "name": "nome_completo",
+              "value": "={{ $('Informações Pessoais (randomuser)').item.json.results[0].name.first }} {{ $('Informações Pessoais (randomuser)').item.json.results[0].name.last }}",
+              "type": "string"
+            },
+            {
+              "id": "2645e112-0660-413e-ac08-fd8eedc3c97a",
+              "name": "email",
+              "value": "={{ $('Informações Pessoais (randomuser)').item.json.results[0].email }}",
+              "type": "string"
+            },
+            {
+              "id": "bfc531c8-9f68-4897-9308-a20280f9d876",
+              "name": "data_nascimento",
+              "value": "={{ $('Informações Pessoais (randomuser)').item.json.results[0].dob.date }}",
+              "type": "string"
+            },
+            {
+              "id": "196ed465-7ef3-4a29-afa7-6dca12867ee2",
+              "name": "cep",
+              "value": "={{ $json.cep }}",
+              "type": "string"
+            },
+            {
+              "id": "e4eea853-f016-4d3a-bbe4-7ac0e5468e77",
+              "name": "localidade",
+              "value": "={{ $json.localidade }}",
+              "type": "string"
+            },
+            {
+              "id": "ea5ea157-a10c-4aeb-90f4-b9c4c3a2e932",
+              "name": "uf",
+              "value": "={{ $json.uf }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        0
+      ],
+      "id": "5b92f378-de3a-46b9-a0f2-8e4e60ebdb58",
+      "name": "Transforma os dados recebidos"
+    },
+    {
+      "parameters": {
+        "url": "https://randomuser.me/api/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1104,
+        0
+      ],
+      "id": "98e14d97-1a96-46ba-8aae-182338c22d87",
+      "name": "Informações Pessoais (randomuser)"
+    },
+    {
+      "parameters": {
+        "url": "https://viacep.com.br/ws/01001-000/json/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -912,
+        0
+      ],
+      "id": "a9edb8cb-abbd-460f-b388-9431dfcf8d25",
+      "name": "Informações de Endereço (ViaCep)"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "leads",
+          "mode": "list",
+          "cachedResultName": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome_completo": "={{ $json.nome_completo }}",
+            "email": "={{ $json.email }}",
+            "data_nascimento": "={{ $json.data_nascimento }}",
+            "cep": "={{ $json.cep }}",
+            "localidade": "={{ $json.localidade }}",
+            "uf": "={{ $json.uf }}",
+            "id": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome_completo",
+              "displayName": "nome_completo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_nascimento",
+              "displayName": "data_nascimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cep",
+              "displayName": "cep",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "localidade",
+              "displayName": "localidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "uf",
+              "displayName": "uf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        0
+      ],
+      "id": "78e18d38-bd15-40da-ba53-1d108fb0e6e9",
+      "name": "Insere Dados Transformados em Tabela SQL",
+      "credentials": {
+        "postgres": {
+          "id": "0ASnBwEu1QOFbg97",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM leads ORDER BY created_at DESC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1104,
+        560
+      ],
+      "id": "b6e88483-5d04-4b13-8ff1-826cbe50795d",
+      "name": "Verifica os dados da tabela SQL",
+      "credentials": {
+        "postgres": {
+          "id": "0ASnBwEu1QOFbg97",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# E - Extract (Extrair)\n\n## Busca dados de um novo lead (RandomUser) e o endereço (ViaCEP). Nesse caso funciona como mock data para o que seria o recebimento dos dados dos leads via API REST.",
+        "height": 512,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1376,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "36eea9b0-9d6a-4991-8354-6f2b5c4be8e9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# L - Load (Carregar)\n\n## Insere os dados limpos na tabela 'leads' do banco de dados PostgreSQL (Neon). Estou utilizando o nó nativo do n8n para esta operação, que gerencia a conexão e a inserção dos dados de forma segura e eficiente.",
+        "height": 512,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "e5b0b251-14a6-4ee7-8707-47449bfe32e9",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# VALIDAÇÃO SQL\n\n## Executa um \"SELECT * FROM leads\" para provar que os dados foram inseridos com sucesso. Criei este nó para checar se todas as informações dos testes foram inseridas corretamente no Banco de Dados.",
+        "height": 512,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1376,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "5c5d4bbd-1916-435c-8642-1ec9be158b8e",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simula chamada de API": {
+      "main": [
+        [
+          {
+            "node": "Informações Pessoais (randomuser)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transforma os dados recebidos": {
+      "main": [
+        [
+          {
+            "node": "Insere Dados Transformados em Tabela SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Informações Pessoais (randomuser)": {
+      "main": [
+        [
+          {
+            "node": "Informações de Endereço (ViaCep)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Informações de Endereço (ViaCep)": {
+      "main": [
+        [
+          {
+            "node": "Transforma os dados recebidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insere Dados Transformados em Tabela SQL": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6d1a4f6b-9551-4cf1-923b-3d9f4ca5c504",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "336688ef1bcb8443742a4199a9c350c1bc4e788ab65685531a031e4fe56fd86f"
+  },
+  "id": "OotGukf4Y1rkUD7S",
+  "tags": []
+}
